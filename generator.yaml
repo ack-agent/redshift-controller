@@ -29,11 +29,10 @@ ignore:
     # spec.identifier is the primary key every read uses and is immutable. A
     # rename through ModifyCluster would make the next read return NotFound.
     - ModifyClusterInput.NewClusterIdentifier
-    # ClusterSnapshot reads filter by snapshot identifier only. Snapshot
-    # identifiers are unique per account and manual snapshots outlive their
-    # cluster; with the source-cluster filter, DescribeClusterSnapshots returns
-    # ClusterNotFound once the cluster is deleted, and a same-ID snapshot of
-    # another cluster would be hidden instead of reported as not managed.
+    # ClusterSnapshot reads filter by snapshot identifier only.
+    # DescribeClusterSnapshots rejects ClusterIdentifier and SnapshotIdentifier
+    # together with InvalidParameterCombination, so every read would fail if
+    # the generated ReadMany sent both.
     - DescribeClusterSnapshotsInput.ClusterIdentifier
 resources:
   Cluster:
@@ -317,14 +316,9 @@ resources:
           type: string
           index: 10
     fields:
-      # Redshift may store identifiers in lowercase (as it does for parameter
-      # and subnet group names). Keep the declared value so the immutable
-      # field is never overwritten by a normalized spelling.
       Identifier:
         is_primary_key: true
         is_immutable: true
-        set:
-          - ignore: from
       # Read back from AWS so adopted CRs get the source cluster in their
       # spec (the generated reference validator requires it or its ref).
       ClusterIdentifier:

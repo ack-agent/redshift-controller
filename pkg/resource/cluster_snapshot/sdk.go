@@ -254,6 +254,11 @@ func (rm *resourceManager) sdkFind(
 		} else {
 			ko.Status.CreateTime = nil
 		}
+		if elem.SnapshotIdentifier != nil {
+			ko.Spec.Identifier = elem.SnapshotIdentifier
+		} else {
+			ko.Spec.Identifier = nil
+		}
 		if elem.SnapshotRetentionStartTime != nil {
 			ko.Status.RetentionStartTime = &metav1.Time{*elem.SnapshotRetentionStartTime}
 		} else {
@@ -529,6 +534,11 @@ func (rm *resourceManager) sdkCreate(
 		ko.Status.CreateTime = &metav1.Time{*resp.Snapshot.SnapshotCreateTime}
 	} else {
 		ko.Status.CreateTime = nil
+	}
+	if resp.Snapshot.SnapshotIdentifier != nil {
+		ko.Spec.Identifier = resp.Snapshot.SnapshotIdentifier
+	} else {
+		ko.Spec.Identifier = nil
 	}
 	if resp.Snapshot.SnapshotRetentionStartTime != nil {
 		ko.Status.RetentionStartTime = &metav1.Time{*resp.Snapshot.SnapshotRetentionStartTime}
@@ -841,6 +851,11 @@ func (rm *resourceManager) sdkUpdate(
 		ko.Status.CreateTime = &metav1.Time{*resp.Snapshot.SnapshotCreateTime}
 	} else {
 		ko.Status.CreateTime = nil
+	}
+	if resp.Snapshot.SnapshotIdentifier != nil {
+		ko.Spec.Identifier = resp.Snapshot.SnapshotIdentifier
+	} else {
+		ko.Spec.Identifier = nil
 	}
 	if resp.Snapshot.SnapshotRetentionStartTime != nil {
 		ko.Status.RetentionStartTime = &metav1.Time{*resp.Snapshot.SnapshotRetentionStartTime}
